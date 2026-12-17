@@ -245,4 +245,42 @@ theorem fund_positive_mono
     0 < fundSeq r₂ c₂ W B F0 n :=
   lt_of_lt_of_le h (fund_mono r₁ r₂ c₁ c₂ W B F0 hr1 hr hc hW hpos n)
 
+/-- `fund_mono`를 기간 `N`까지로 제한한 판: 낮은 시나리오의 기금이 `N` 이전까지만
+음수가 아니어도 `N`까지의 단조성이 성립한다. -/
+theorem fund_mono_upto (r₁ r₂ c₁ c₂ : ℝ) (W B : ℕ → ℝ) (F0 : ℝ)
+    (hr1 : 0 ≤ 1 + r₁) (hr : r₁ ≤ r₂) (hc : c₁ ≤ c₂)
+    (hW : ∀ n, 0 ≤ W n) (N : ℕ)
+    (hpos : ∀ k < N, 0 ≤ fundSeq r₁ c₁ W B F0 k) :
+    ∀ n ≤ N, fundSeq r₁ c₁ W B F0 n ≤ fundSeq r₂ c₂ W B F0 n := by
+  intro n
+  induction n with
+  | zero => intro _; exact le_rfl
+  | succ k ih =>
+    intro hk
+    have ihk := ih (by omega)
+    have hk0 := hpos k (by omega)
+    unfold fundSeq
+    have h1 : (1 + r₁) * fundSeq r₁ c₁ W B F0 k ≤
+              (1 + r₂) * fundSeq r₂ c₂ W B F0 k := by
+      have hA := mul_le_mul_of_nonneg_left ihk hr1
+      have hB := mul_le_mul_of_nonneg_right
+        (by linarith : 1 + r₁ ≤ 1 + r₂) (le_trans hk0 ihk)
+      exact le_trans hA hB
+    have h2 : c₁ * W k ≤ c₂ * W k := mul_le_mul_of_nonneg_right hc (hW k)
+    linarith
+
+/-- 소진 시점의 단조성(가정 없는 판): 수익률·보험료율이 높은 시나리오의 기금이
+`N`기에 소진(≤ 0)됐다면, 낮은 시나리오의 기금은 `N`기 이전 또는 그때 이미
+소진됐다. 즉 수익률·보험료율 제고는 소진 시점을 앞당기지 않는다. -/
+theorem fund_exhaustion_earlier (r₁ r₂ c₁ c₂ : ℝ) (W B : ℕ → ℝ) (F0 : ℝ)
+    (hr1 : 0 ≤ 1 + r₁) (hr : r₁ ≤ r₂) (hc : c₁ ≤ c₂)
+    (hW : ∀ n, 0 ≤ W n) (N : ℕ)
+    (hexh : fundSeq r₂ c₂ W B F0 N ≤ 0) :
+    ∃ m ≤ N, fundSeq r₁ c₁ W B F0 m ≤ 0 := by
+  by_contra h
+  push Not at h
+  have hmono := fund_mono_upto r₁ r₂ c₁ c₂ W B F0 hr1 hr hc hW N
+    (fun k hk => (h k hk.le).le) N le_rfl
+  linarith [h N le_rfl]
+
 end KoreaFiscalModel
