@@ -98,6 +98,110 @@ Lean 4 형식화(`KoreaFiscalModel.lean`)는 Lean v4.35.0-rc2 + Mathlib
 필요충분조건, `r > g`일 때 양의 기초재정흑자 필요성, PAYG 수지균형과
 단조성, 적립기금 재귀식의 수익률·보험료율 단조성입니다.
 
+## 첨단 학설로 본 재해석 (2026-12 보강)
+
+### 1. r−g 동학과 부채 지속가능성: Blanchard 이후
+
+Blanchard(2019, AEA 회장 강연)의 핵심은 `r < g`이면 채무비율이
+기초재정흑자 없이도 스스로 안정화된다는 것이다. 본 저장소의
+`debtSeq_tendsto` 정리는 이를 형식화한다: `q=(1+r)/(1+g)`, `|q|<1`이면
+채무비율은 고정점 `−pb/(1−q)`로 기하급수적으로 수렴하고, 편차는 매기
+`|q|`배로 축소된다(`debtSeq_deviation_abs`). 다만 2022년 이후 실질금리
+상승으로 `r−g` 간극이 좁혀졌다는 것이 최근 논의의 공통 인식이며,
+Blanchard 본인도 최근 글에서 "안정된 부채는 비용이 작지만, 안정화
+전망 없이 계속 늘어나는 부채는 위험하다"고 구분한다(Paris School of
+Economics, 2026). 한국에 대한 함의: 기준 시나리오의 `pb*=−0.52%p`는
+`r<g`가 유지될 때만 유효한 조건부 결론이며, `pbStar_rate_shock` 정리가
+보이듯 금리 충격의 필요 흑자 증가분은 부채비율에 비례하므로, 부채가
+쌓일수록 같은 충격의 재정비용이 커진다.
+
+IMF의 시장접근국 대상 Sovereign Risk and Debt Sustainability Framework
+(SRDSF, 2022 지침)는 결정론적 경로에 확률적 팬차트(fan chart)와
+총재정조달수요(gross financing needs)를 결합한다. 본 제안서의 단일
+민감도 표는 이 틀에서는 "결정론적 스트레스"에 해당하며, 다음 단계는
+`r, g, pb` 충격의 결합분포를 가정한 확률적 부채경로와, 부채비율만이
+아닌 만기구조·이자비용/GDP(2030년 1.5% 전망)를 함께 보는 것이다.
+(팬차트 방법론 자체는 Celasun·Debrun·Ostry(2006) 이래 표준 기법이다.)
+
+### 2. 재정준칙 설계의 최전선: IMF 2025 데이터셋
+
+Alonso 외(IMF WP/25/198, 2025.9)는 120개국 이상·재정위원회 54개를
+포괄하는 개정 데이터베이스로, 2024년 기준 재정준칙의 3분의 2가
+예외조항(escape clause)을 갖추었고(2000년의 두 배), 2020~2024년 사이
+3분의 2 이상의 국가가 준칙을 개정했다고 보고한다. 핵심 교훈은
+(i) 부채 앵커와 운영목표(지출 경로 등)의 결합, (ii) 예외조항의
+발동·복귀(correction) 메커니즘 명시, (iii) 독립 재정위원회의 감시이며,
+잘 설계된 시정 메커니즘은 국채 스프레드를 지속적으로 약 25% 낮출 수
+있다는 실증 결과도 제시된다(IMF PFM 블로그, 2025.12). EU는 2024년
+신규 프레임워크에서 국가별 중기 지출 경로와 부채지속가능성분석(DSA)
+기반 조정 기간을 도입했고, 2025년에는 국방비를 위한 국가 예외조항을
+활성화했다. 한국에 대한 함의: "관리수지 △3.0%, 채무 40% 후반"이라는
+수치 목표만으로는 부족하고, 예외 발동 요건·복귀 경로·독립 검증
+기관(NABO의 역할 강화 등)을 법제화에 함께 담아야 준칙의 신뢰성이
+생긴다. 수치 한도보다 "준칙의 강도(법적 근거·감시·집행·유연성)"가
+재정규율과 상관한다는 것이 IMF 지수의 메시지다.
+
+### 3. 연금 개혁의 최전선: Aaron 조건, NDC, 자동조정
+
+Samuelson(1958)·Aaron(1966)의 조건에 따르면 PAYG의 내재수익률은
+임금총액 증가율(인구증가율+임금상승률)이며, 이것이 자본수익률을
+넘을 때만 PAYG가 적립방식보다 세대 후생을 높인다. 본 저장소의
+`aaron_condition`·`paygImplicitReturn_neg_of_population_decline`
+정리는 인구 감소 시 내재수익률이 음수가 될 수 있음을 형식화한다.
+한국처럼 인구증가율이 음수이고 임금상승률이 둔화되는 환경에서는
+Aaron 조건이 성립하기 어려워, 부과방식 비중이 큰 구조의 세대 간
+수익비 격차(개혁 후에도 생애 수익비 1.68배)가 구조적으로 남는다.
+
+OECD *Pensions at a Glance 2025*(2025.11.27)는 출산율 회복 정책의
+효과가 불확실하므로 저출생 미래에 대비해, 급여를 총보험료·임금총액·
+가입자 수 같은 대리변수에 연동하는 자동조정장치(automatic adjustment
+mechanism) 도입을 권고한다. 스웨덴·이탈리아·폴란드·라트비아의
+명목확정기여(NDC)는 기여와 급여를 연결하고 기대수명에 자동 조정되지만,
+Magnani(2022)가 보이듯 NDC 자체만으로 지속가능성이 보장되지는 않으며
+내재수익률을 임금총액 증가율과 일치시키는 급여 산정 규칙과 자동균형
+장치가 함께 필요하다. 적립 축에서는 자동가입(auto-enrolment)이
+확산 중으로, 2024년 말 기준 7개 OECD 국가가 국가 단위 제도를 운영하고
+아일랜드가 2026년 도입을 앞두고 있다(OECD 2025). 한국에 대한 함의:
+2025년 개혁(13%·43%)은 모수 조정에 머물러 자동조정장치가 빠졌다는
+점, 그리고 퇴직연금 자동가입 확대가 적립 축 보완책이 될 수 있다는
+점이 다음 개혁 의제다. `fund_exhaustion_mono` 정리는 수익률 제고가
+소진 시점을 앞당길 수 없음을 보이지만, 이는 단조성일 뿐 소진 자체를
+막는다는 뜻은 아니다 — 수익률 5.5% 가정에서도 소진은 2071년으로
+미뤄질 뿐이다.
+
+세대회계(generational accounting) 관점에서는 명시적 국가채무(48.3%)보다
+연금 미적립부채(NABO 추계 1,820조원)가 재정 지속가능성의 본체다.
+최근 한국 재정 지속가능성 연구(QMUL WP 1001, 2026.6)도 "재정 여력
+(fiscal headway)" 확보와 세대 간 부담 평활화를 핵심으로 제시하며,
+유산 부채(legacy liabilities)와 미래 발생 규칙의 분리를 권고한다.
+이는 KDI의 신·구연금 분리안과 같은 방향이다.
+
+### 4. 저출생 정책의 증거: 현금보다 돌봄·시간
+
+OECD의 한국 분석(2025)은 가족 지출이 GDP 대비 0.1%(1998)에서
+1.8%(2023)로 늘었고 0~2세 ECEC 참여가 약 3분의 2에 이르지만,
+주거비와 사교육비가 여전히 장벽이며, 육아휴직 자격이 2024년 출생아
+부모 기준 어머니 46%·아버지 71%에 그쳐 비정규직·자영업자 포괄이
+과제라고 지적한다. 국제 증거의 공통 결론은 현금 보너스가 주로 출산
+시점(tempo)을 바꿀 뿐 최종 자녀 수(quantum)를 크게 바꾸지 못하며,
+지속 효과는 보육 공급·휴직·예측 가능한 지원의 결합에서 나온다는
+것이다. 한국 2025년 출산율 반등(0.80명)도 에코붐 코호트와 코로나
+이후 혼인 반등이라는 구성 효과로 보는 해석이 우세하므로, 이를 정책
+성과로 단정해서는 안 된다(미검증 인과 주장에 주의). 본 제안서의
+ROI KPI는 이 증거 구조에 맞춰, 현금급여 확대보다 돌봄 충족률·대기일수,
+육아기 고용유지율 같은 공급·시간 지표에 가중치를 두는 방향으로
+재해석되어야 한다.
+
+### 결론의 변화
+
+첨단 학설을 대입하면 기존 결론은 세 가지로 수정된다. 첫째, 부채
+안정화 여유(`pb*<0`)는 `r<g` 조건부이며 금리 충격 비용은 부채에
+비례해 커지므로, 준칙은 수치 한도에 예외·복귀·독립감시를 결합해야
+한다. 둘째, 연금 개혁의 성패는 보험료율 숫자가 아니라 Aaron 조건이
+깨진 환경에서의 자동조정장치와 적립 축(자동가입) 설계에 달려 있다.
+셋째, 저출생 예산은 현금 확대보다 돌봄 공급과 시간 정책의 전달체계
+효율로 평가해야 하며, 출산율 반등의 인과 해석은 보류해야 한다.
+
 ## Sources
 
 - 국민연금공단 — 연금개혁 FAQ(2025년 개정법·재정전망·생애보험료)
@@ -113,3 +217,13 @@ Lean 4 형식화(`KoreaFiscalModel.lean`)는 Lean v4.35.0-rc2 + Mathlib
 - 한국보건사회연구원·KDI EIEC — OECD 사회복지지출 중 가족 영역 분석 (2025.11.11)
 - 국회예산정책처(NABO) — 저출생 극복을 위한 아이돌봄 지원 사업 개선방안 (2026.7.10)
 - 개혁연구원 — 저출산·양육 예산 중복계상 분석 (2026.10.20)
+- Blanchard, O. — Public Debt and Low Interest Rates, AEA Presidential Address (2019); How worried should we be about high public debt?, Paris School of Economics (2026). https://www.parisschoolofeconomics.eu/app/uploads/2026/01/TRIBUNE_Blanchard_EN.pdf
+- Alonso 외 — Fiscal Rules and Fiscal Councils: Recent Trends and Revisions since the Pandemic, IMF WP/25/198 (2025.9). https://www.imf.org/-/media/files/publications/wp/2025/english/wpiea2025198-source-pdf.pdf
+- IMF PFM 블로그 — Fiscal Rules and Fiscal Councils (2025.12). https://blog-pfm.imf.org/en/pfmblog/2025/12/fiscal-rules-and-fiscal-councils
+- IMF — Staff Guidance Note on the Sovereign Risk and Debt Sustainability Framework for Market Access Countries (2022)
+- Samuelson, P. (1958); Aaron, H. (1966) — PAYG 내재수익률과 Aaron 조건의 원전
+- Magnani, R. — What Has Gone Wrong in the Design of PAYG Systems?, Revue économique 73 (2022). https://shs.cairn.info/article/E_RECO_733_0429?lang=en
+- OECD — Pensions at a Glance 2025 (2025.11.27). https://www.oecd.org/en/publications/pensions-at-a-glance-2025_e40274c1-en.html
+- OECD — Exploring Korea's Fertility, Work, and Family Policy Trends (2025). https://www.oecd.org/en/publications/exploring-korea-s-fertility-work-and-family-policy-trends_1155864e-en/full-report/policy-increasingly-supports-families-but-housing-and-private-education-costs-remain-barriers-to-having-more-children_b4f91dca.html
+- Lee, K. K. — Structural Reforms to Enhance the Sustainability and Intergenerational Equity of the National Pension System, KDI Journal of Economic Policy 47(1) (2025). https://kdijep.org/v.47/1/67/Structural+Reforms+to+Enhance+the+Sustainability+and+Intergenerational+Equity+of+the+National+Pension+System%E2%80%A0
+- Fiscal Sustainability for the Republic of Korea, QMUL Working Paper No. 1001 (2026.6). https://www.qmul.ac.uk/sef/media/econ/research/workingpapers/2026/wp1001.pdf
