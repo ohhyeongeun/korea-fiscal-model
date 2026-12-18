@@ -1,3 +1,5 @@
+[한국어](README.md) | [English](README.en.md)
+
 # Korea Fiscal Model
 
 대한민국 재정준칙·국민연금·저출생 정책의 수치 근거와 재무 동학을 정리하고,
