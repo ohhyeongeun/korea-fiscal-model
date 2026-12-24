@@ -1,0 +1,36 @@
+name: paper-lean
+
+on:
+  push:
+    paths:
+      - "paper/lean/**"
+      - ".github/workflows/paper-lean.yml"
+  pull_request:
+    paths:
+      - "paper/lean/**"
+      - ".github/workflows/paper-lean.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: paper/lean
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Fetch Mathlib cache
+        run: lake exe cache get
+      - name: Build
+        run: lake build
+      - name: Check axioms (no sorry)
+        run: |
+          lake env lean CheckAxioms.lean | tee axioms.txt
+          if grep -q sorryAx axioms.txt; then echo "sorry found"; exit 1; fi
