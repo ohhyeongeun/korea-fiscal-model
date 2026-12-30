@@ -1,0 +1,11 @@
+name = "KoreaFiscalModel"
+version = "0.1.0"
+defaultTargets = ["KoreaFiscalModel"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+
+[[lean_lib]]
+name = "KoreaFiscalModel"
+roots = ["KoreaFiscalModel"]

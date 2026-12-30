@@ -5,7 +5,12 @@
 *.key
 credentials.json
 __pycache__/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
 .venv/
+.lake/
+ecos_out/
 node_modules/
 dist/
 build/
