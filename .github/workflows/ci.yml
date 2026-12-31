@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    name: Python ${{ matrix.python-version }} (Lint & Test)
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install package and dev dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Lint and format check (Ruff)
+        run: |
+          ruff check ecos_fiscal_research.py tests
+          ruff format --check ecos_fiscal_research.py tests
+
+      - name: Run unit tests (pytest)
+        run: pytest -v
+
+      - name: Smoke test CLI (--show-spec)
+        run: ecos-fiscal-research --show-spec
+
+  lean-hygiene:
+    name: Lean 4 Proof Hygiene Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify Lean file contains no unfinished sorry or axiom placeholders
+        run: |
+          python3 - << 'EOF'
+          import re
+          from pathlib import Path
+
+          text = Path("KoreaFiscalModel.lean").read_text(encoding="utf-8")
+          # Strip line and block comments before checking
+          cleaned = re.sub(r"/-.*?-/", "", text, flags=re.S)
+          cleaned = re.sub(r"--.*", "", cleaned)
+          for token in ("sorry", "admit", "axiom"):
+              if re.search(rf"\b{token}\b", cleaned):
+                  raise SystemExit(f"Found forbidden placeholder '{token}' in KoreaFiscalModel.lean")
+          print("OK: KoreaFiscalModel.lean has no sorry/admit/axiom placeholders.")
+          EOF
