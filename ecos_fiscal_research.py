@@ -30,7 +30,6 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-
 ECOS_BASE_URL = "https://ecos.bok.or.kr/api/StatisticSearch"
 USER_AGENT = "ecos-fiscal-research/1.0 (https://ecos.bok.or.kr/api/)"
 
@@ -300,13 +299,17 @@ def save_raw_csv(path: Path, rows: list[dict[str, Any]]) -> None:
 def print_spec_table() -> None:
     print("검증된 한국은행 ECOS Open API StatisticSearch 사양")
     print("=" * 78)
-    print(f"엔드포인트: {ECOS_BASE_URL}/{{API_KEY}}/json/kr/{{START}}/{{END}}/{{STAT_CODE}}/{{CYCLE}}/{{START_DT}}/{{END_DT}}/{{ITEM_CODE1}}")
+    print(
+        f"엔드포인트: {ECOS_BASE_URL}/{{API_KEY}}/json/kr/{{START}}/{{END}}/{{STAT_CODE}}/{{CYCLE}}/{{START_DT}}/{{END_DT}}/{{ITEM_CODE1}}"
+    )
     print("-" * 78)
     for spec in SERIES_SPECS.values():
         item = spec.item_code1 if spec.item_code1 else "(StatisticItemList 확인 또는 전체조회)"
         print(f"- {spec.alias:<26} | {spec.stat_code} | 주기:{spec.cycle} | 항목:{item} | {spec.description}")
     print("-" * 78)
-    print("※ 참고: 한국 국가채무(D1)·관리재정수지는 기획예산처/기재부(e-나라지표) 및 국회예산정책처 NABOSTATS Open API 대상입니다.")
+    print(
+        "※ 참고: 한국 국가채무(D1)·관리재정수지는 기획예산처/기재부(e-나라지표) 및 국회예산정책처 NABOSTATS Open API 대상입니다."
+    )
 
 
 def parse_args() -> argparse.Namespace:
@@ -336,7 +339,7 @@ def main() -> int:
     if not api_key:
         print(
             "오류: ECOS_API_KEY 환경 변수가 설정되지 않았습니다.\n"
-            "  export ECOS_API_KEY=\"발급받은_인증키\"\n"
+            '  export ECOS_API_KEY="발급받은_인증키"\n'
             "  python3 ecos_fiscal_research.py --start 2015 --end 2026\n"
             "코드표만 확인하려면 --show-spec 옵션을 사용하세요.",
             file=sys.stderr,
@@ -346,7 +349,13 @@ def main() -> int:
     args.out_dir.mkdir(parents=True, exist_ok=True)
     raw_store: dict[str, list[dict[str, Any]]] = {}
 
-    for alias in ("ktb_3y_monthly", "ktb_10y_monthly", "cpi_monthly", "national_accounts_annual", "gdp_deflator_annual"):
+    for alias in (
+        "ktb_3y_monthly",
+        "ktb_10y_monthly",
+        "cpi_monthly",
+        "national_accounts_annual",
+        "gdp_deflator_annual",
+    ):
         spec = SERIES_SPECS[alias]
         print(f"[조회 중] {spec.description} ({spec.stat_code}/{spec.cycle})...")
         rows = fetch_ecos_rows(api_key, spec, args.start, args.end)
@@ -363,7 +372,15 @@ def main() -> int:
 
     years = sorted(set(ktb3_ann) | set(ktb10_ann) | set(nom_g_ann) | set(cpi_yoy))
     summary_path = args.out_dir / "annual_r_minus_g_summary.csv"
-    fieldnames = ["year", "ktb_3y_avg_pct", "ktb_10y_avg_pct", "cpi_yoy_pct", "gdp_deflator_yoy_pct", "nominal_gdp_g_pct", "spread_r10_minus_g_pp"]
+    fieldnames = [
+        "year",
+        "ktb_3y_avg_pct",
+        "ktb_10y_avg_pct",
+        "cpi_yoy_pct",
+        "gdp_deflator_yoy_pct",
+        "nominal_gdp_g_pct",
+        "spread_r10_minus_g_pp",
+    ]
     for b in args.debt_targets:
         fieldnames.append(f"pb_star_b{int(b)}_pct")
 
